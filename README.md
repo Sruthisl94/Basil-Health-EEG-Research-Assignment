@@ -40,13 +40,13 @@ Basil-Health-EEG-Research-Assignment/
 │   └── FNN image
 │
 ├── Results/
-│   ├── Output
+│   ├──Recurrence plots
 │   ├── audit.csv
 |   ├── baseline_features.csv
 │   ├── filtered EEG images.png
 |   ├── processing_log.csv
 │   ├── windows_metadata.csv
-|   └── audit.csv
+|   
 └── 
 ```
 
