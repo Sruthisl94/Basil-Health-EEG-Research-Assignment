@@ -34,7 +34,7 @@ Basil-Health-EEG-Research-Assignment/
 ├── README.md
 ├── DECISIONS.md
 ├── PREDICTIONS.md
-|── Report.pd
+|── Report.pdf
 ├── Embedding Dimension calculation/
 │   ├── FNN code
 │   └── FNN image
@@ -64,8 +64,8 @@ Basil-Health-EEG-Research-Assignment/
 Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Basil_Health_Assessment
+git clone https://github.com/Sruthisl94/Basil-Health-EEG-Research-Assignment
+cd Basil-Health-EEG-Research-Assignment
 ```
 
 Create a virtual environment:
@@ -119,7 +119,7 @@ The analysis results are provided in the `Results/` directory, where applicable.
 
 - `DECISIONS.md`: Methodological choices and parameter settings.
 - `PREDICTIONS.md`: Initial predictions made before evaluating the results.
-- `REPORT.pdf`: Summary of the work completed and findings.
+- `Report.pdf`: Summary of the work completed and findings.
 
 ## 9. Reproducibility
 
