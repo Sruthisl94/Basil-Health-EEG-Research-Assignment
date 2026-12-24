@@ -113,6 +113,7 @@ The pipeline generates the following outputs:
 *  Band-power and Hjorth features.
 * RQA and RN feature tables.
 
+Representative recurrence plots were generated for the eyes-open and eyes-closed conditions using the same subject and EEG channel. The plots were constructed from individual 6-second EEG windows using time-delay embedding and a 5% target recurrence rate. These visualisations provide a qualitative comparison of the temporal recurrence patterns under the two conditions. The recurrence plots are provided in the Results/recurrence_plots/ directory of the GitHub repository.
 The Results/ directory contains the analysis outputs generated during this study, including relevant figures, baseline and recurrence based feature details.
 The pipeline also generates intermediate data and feature files in data/windowed/ when executed. These files are not included in the repository and are generated locally during pipeline execution.
 
