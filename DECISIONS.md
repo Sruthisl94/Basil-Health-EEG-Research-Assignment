@@ -32,9 +32,9 @@ Separate embedding parameters were considered for Fp1 and Fp2 because the two el
 The below figure represents the percentage of false nearest neighbors with increasing embedding dimension. The percentage significantly reduced above the dimension m=6 so we can fix the embedding dimension to be 6 for both Fp1 and Fp2. 
 
 ![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN-%20S022R01_Fp1.png))
-![FNN plot for Fp1](D:\Basil Health Assessment/FNN_S021R01_Fp2.png)
-![FNN plot for Fp1](D:\Basil Health Assessment/FNN_S021R02_Fp1.png)
-![FNN plot for Fp1](D:\Basil Health Assessment/FNN_S022R01_Fp2.png)
+![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN-%S021R01_Fp2.png)
+![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN-%S021R02_Fp1.png)
+![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN-%S022R01_Fp2.png)
 
 
 * The target recurrence rate of 5% was selected for the primary recurrence analysis. A recurrence-rate-based thresholding approach was preferred over a fixed distance threshold because the amplitude and distance distributions may vary between EEG windows. Maintaining a common recurrence density allows the structural properties of recurrence plots to be compared under similar recurrence conditions. The selected value of 5% represents a relatively sparse recurrence structure while retaining sufficient recurrence points for calculating RQA and recurrence-network measures. Sensitivity analyses will therefore be performed using target recurrence rates of 3% and 6% to examine the robustness of the extracted features.
