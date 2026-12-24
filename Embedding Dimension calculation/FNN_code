@@ -1,0 +1,300 @@
+
+from pathlib import Path
+import argparse
+import re
+
+import mne
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy.spatial import cKDTree
+
+
+# ============================================================
+# 1. LOAD EDF AND EXTRACT CHANNEL
+# ============================================================
+
+def load_eeg(edf_path, channel):
+
+    edf_path = Path(edf_path)
+
+    if not edf_path.exists():
+        raise FileNotFoundError(f"EDF not found: {edf_path}")
+
+    raw = mne.io.read_raw_edf(
+        edf_path,
+        preload=True,
+        verbose=False
+    )
+
+    def clean_name(name):
+        return re.sub(r"[^a-z0-9]", "", name.lower())
+
+    matches = [
+        ch for ch in raw.ch_names
+        if clean_name(ch) == clean_name(channel)
+    ]
+
+    if not matches:
+        raise ValueError(f"{channel} channel not found.")
+
+    channel_name = matches[0]
+
+    raw.filter(
+        l_freq=1.0,
+        h_freq=40.0,
+        picks=[channel_name],
+        method="fir",
+        phase="zero",
+        fir_design="firwin",
+        verbose=False
+    )
+
+    x = raw.get_data(picks=[channel_name])[0] * 1e6
+    fs = raw.info["sfreq"]
+
+    return x, fs, channel_name
+
+
+# ============================================================
+# 2. ESTIMATE TIME DELAY USING ACF
+# ============================================================
+
+def estimate_delay_acf(x):
+
+    x = np.asarray(x, dtype=float)
+    x = x - np.mean(x)
+
+    acf = np.correlate(x, x, mode="full")[len(x)-1:]
+    acf /= acf[0]
+
+    for tau in range(1, len(acf)):
+        if acf[tau] <= 1 / np.e:
+            return tau
+
+    raise ValueError("ACF did not cross the 1/e threshold.")
+
+
+# ============================================================
+# 3. PHASE SPACE RECONSTRUCTION
+# ============================================================
+
+def phase_space_reconstruction(x, m, tau):
+
+    M = len(x) - m * tau
+
+    if M <= 0:
+        raise ValueError("Insufficient samples.")
+
+    return np.column_stack([
+        x[i * tau:i * tau + M]
+        for i in range(m)
+    ])
+
+
+# ============================================================
+# 4. FNN CALCULATION
+# ============================================================
+
+def calculate_fnn(x, tau, mmax, rtol, atol):
+
+    Ra = np.std(x, ddof=0)
+
+    if Ra == 0:
+        raise ValueError("Signal has zero standard deviation.")
+
+    counts = []
+    fractions = []
+
+    for m in range(1, mmax + 1):
+
+        Y = phase_space_reconstruction(x, m, tau)
+        M = len(Y)
+
+        tree = cKDTree(Y)
+
+        distances, indices = tree.query(
+            Y,
+            k=min(3, M),
+            workers=-1
+        )
+
+        false_count = 0
+
+        for n in range(M):
+
+            neighbour = None
+            nearest_distance = None
+
+            for j in range(indices.shape[1]):
+                candidate = indices[n, j]
+
+                if candidate != n:
+                    neighbour = candidate
+                    nearest_distance = distances[n, j]
+                    break
+
+            if neighbour is None:
+                continue
+
+            D = abs(
+                x[n + m * tau] -
+                x[neighbour + m * tau]
+            )
+
+            R = np.sqrt(D**2 + nearest_distance**2)
+
+            condition1 = (
+                D > 0 if nearest_distance == 0
+                else D / nearest_distance > rtol
+            )
+
+            condition2 = R / Ra > atol
+
+            if condition1 or condition2:
+                false_count += 1
+
+        counts.append(false_count)
+        fractions.append(false_count / M * 100)
+
+        print(
+            f"m={m}: "
+            f"FNN={fractions[-1]:.3f}% "
+            f"({false_count}/{M})"
+        )
+
+    counts = np.asarray(counts)
+    fractions = np.asarray(fractions)
+
+    matlab_normalised = (
+        counts / counts[0] * 100
+        if counts[0] > 0
+        else np.full(len(counts), np.nan)
+    )
+
+    return counts, fractions, matlab_normalised
+
+
+# ============================================================
+# 5. MAIN
+# ============================================================
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="Estimate embedding dimension using FNN."
+    )
+
+    parser.add_argument(
+        "--edf",
+        required=True,
+        help="Full path to the EDF file."
+    )
+
+    parser.add_argument(
+        "--channel",
+        default="Fp1",
+        help="EEG channel (default: Fp1)."
+    )
+
+    parser.add_argument(
+        "--mmax",
+        type=int,
+        default=10,
+        help="Maximum embedding dimension."
+    )
+
+    parser.add_argument(
+        "--rtol",
+        type=float,
+        default=15
+    )
+
+    parser.add_argument(
+        "--atol",
+        type=float,
+        default=2
+    )
+
+    parser.add_argument(
+        "--output",
+        default="results/fnn",
+        help="Output directory."
+    )
+
+    args = parser.parse_args()
+
+    output_dir = Path(args.output)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    print("\nLoading EEG data...")
+
+    x, fs, channel_name = load_eeg(
+        args.edf,
+        args.channel
+    )
+
+    print(f"Channel: {channel_name}")
+    print(f"Sampling frequency: {fs} Hz")
+    print(f"Samples: {len(x)}")
+    print(f"Duration: {len(x)/fs:.2f} seconds")
+
+    print("\nEstimating time delay...")
+
+    tau = estimate_delay_acf(x)
+
+    print(f"Estimated tau: {tau} samples")
+    print(f"Estimated delay: {tau/fs:.4f} seconds")
+
+    print("\nCalculating false nearest neighbours...")
+
+    counts, fractions, matlab_normalised = calculate_fnn(
+        x,
+        tau,
+        args.mmax,
+        args.rtol,
+        args.atol
+    )
+
+    results = pd.DataFrame({
+        "Dimension": np.arange(1, args.mmax + 1),
+        "FNN_Count": counts,
+        "FNN_Percentage": fractions,
+        "MATLAB_Normalised_FNN": matlab_normalised
+    })
+
+    stem = Path(args.edf).stem
+    prefix = f"{stem}_{channel_name}"
+
+    csv_path = output_dir / f"{prefix}_FNN.csv"
+    plot_path = output_dir / f"{prefix}_FNN.png"
+
+    results.to_csv(csv_path, index=False)
+
+    plt.figure(figsize=(7, 5))
+    plt.plot(
+        results["Dimension"],
+        results["FNN_Percentage"],
+        marker="o"
+    )
+
+    plt.xlabel("Embedding Dimension (m)")
+    plt.ylabel("False Nearest Neighbours (%)")
+    plt.title(f"FNN Analysis: {prefix}")
+    plt.xticks(range(1, args.mmax + 1))
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.savefig(plot_path, dpi=300)
+    plt.show()
+
+    print("\nFNN results:")
+    print(results.to_string(index=False))
+
+    print("\nSaved:")
+    print(csv_path)
+    print(plot_path)
+    print(f"\nEstimated time delay: {tau} samples")
+
+
+if __name__ == "__main__":
+    main()
