@@ -108,12 +108,13 @@ The required embedding dimensions for Fp1 and Fp2 are predefined in `config.py`,
 
 The pipeline generates the following outputs:
 
-- Data quality assessment results.
-- Preprocessed EEG windows and metadata.
-- Conventional band-power and Hjorth features.
-- RQA and RN feature tables.
+* Data quality assessment results.
+* Preprocessed EEG windows and metadata.
+*  Band-power and Hjorth features.
+* RQA and RN feature tables.
 
-The analysis results are provided in the `Results/` directory, where applicable.
+The Results/ directory contains the analysis outputs generated during this study, including relevant figures, baseline and recurrence based feature details.
+The pipeline also generates intermediate data and feature files in data/windowed/ when executed. These files are not included in the repository and are generated locally during pipeline execution.
 
 ## 8. Documentation
 
