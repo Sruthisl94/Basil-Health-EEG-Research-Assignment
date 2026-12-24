@@ -1,10 +1,10 @@
 # Basil-Health-EEG-Research-Assignment
 
-# EEG Signal Analysis: Conventional and Recurrence-Based Features
+# EEG Signal Analysis: Baseline Features and Recurrence-Based Features
 
 ## 1. Project Overview
 
-This project investigates whether recurrence-based and recurrence network features provide additional information about EEG brain states beyond conventional EEG features.
+This project investigates whether recurrence-based and recurrence network features provide additional information about EEG brain states beyond baseline EEG features.
 
 The analysis uses forehead EEG recordings from the PhysioNet EEG Motor Movement/Imagery Dataset (EEGMMIDB), focusing on the eyes-open and eyes-closed baseline conditions.
 
@@ -22,7 +22,7 @@ The dataset can be accessed from [PhysioNet EEGMMIDB](https://physionet.org/cont
 ## 3. Project Structure
 
 ```text
-Basil_Health_Assessment/
+Basil-Health-EEG-Research-Assignment/
 │
 ├── main.py
 ├── config.py
@@ -34,14 +34,20 @@ Basil_Health_Assessment/
 ├── README.md
 ├── DECISIONS.md
 ├── PREDICTIONS.md
+|── Report.pd
+├── Embedding Dimension calculation/
+│   ├── FNN code
+│   └── FNN image
 │
-├── data/
-│   ├── eegbci/
-│   └── windowed/
-│
-├── results/
-│
-└── REPORT.pdf
+├── Results/
+│   ├── Output
+│   ├── audit.csv
+|   ├── baseline_features.csv
+│   ├── filtered EEG images.png
+|   ├── processing_log.csv
+│   ├── windows_metadata.csv
+|   └── audit.csv
+└── 
 ```
 
 ## 4. Requirements
@@ -107,7 +113,7 @@ The pipeline generates the following outputs:
 - Conventional band-power and Hjorth features.
 - RQA and RN feature tables.
 
-Additional FNN plots and analysis results are provided in the `results/` directory, where applicable.
+The analysis results are provided in the `results/` directory, where applicable.
 
 ## 8. Documentation
 
