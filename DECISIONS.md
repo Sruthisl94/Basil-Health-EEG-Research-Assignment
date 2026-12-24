@@ -50,6 +50,6 @@ The below figure represents the percentage of false nearest neighbors with incre
 The recurrence matrix will also be interpreted as the adjacency matrix of an undirected, unweighted recurrence network. The same recurrence matrix will be used for both RQA and recurrence-network analysis to ensure consistency between the two approaches. Network connectivity will be examined using the eigenvalues of the graph Laplacian. In particular, the second-smallest eigenvalue, known as algebraic connectivity, will be used to determine whether the network is connected. Since a 5% recurrence rate does not guarantee network connectivity, the recurrence threshold $\epsilon$ is adjusted to get fully connected networks and will be investigated separately by increasing the recurrence threshold when necessary. The resulting recurrence rate and threshold will be reported to account for changes in network density.
 
 ## 7. Reproducibility
-- The analysis is organised into separate Python scripts.
-- Common parameters are maintained in config.py.
-- The main pipeline is executed using main.py.
+* The analysis is organised into separate Python scripts.
+* Common parameters are maintained in config.py.
+* The main pipeline is executed using main.py.
