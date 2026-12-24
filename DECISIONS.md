@@ -17,8 +17,7 @@
 * Non-overlapping windows of 6 seconds (960 samples).
 * Incomplete segments at the end of recordings are discarded.
 
-![EEG signal before and after filtering of subject S01R01] (Results/filtered EEG images.png)
-
+![EEG signal before and after filtering of subject S01R01](Results/filtered%20EEG%20images.png)
 ## 4. Baseline Features
 * Welch power spectral density is used for band-power estimation.
 * Frequency bands: delta, theta, alpha, beta and gamma.
