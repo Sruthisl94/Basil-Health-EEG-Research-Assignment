@@ -32,7 +32,7 @@ Separate embedding parameters were considered for Fp1 and Fp2 because the two el
 The below figure represents the percentage of false nearest neighbors with increasing embedding dimension. The percentage significantly reduced above the dimension m=6 so we can fix the embedding dimension to be 6 for both Fp1 and Fp2. 
 
 ![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN-%20S022R01_Fp1.png)
-![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN-S021R01_Fp2.png)
+![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN-S021R01_%20Fp2.png)
 ![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN_S021R02_Fp1.png)
 ![FNN plot for Fp1](Embedding%20Dimension%20calculation/FNN_S022R01_Fp2.png)
 
