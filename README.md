@@ -113,7 +113,7 @@ The pipeline generates the following outputs:
 - Conventional band-power and Hjorth features.
 - RQA and RN feature tables.
 
-The analysis results are provided in the `results/` directory, where applicable.
+The analysis results are provided in the `Results/` directory, where applicable.
 
 ## 8. Documentation
 
